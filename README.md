@@ -1,6 +1,6 @@
 # k-pqc-frodo
 
-K2015 · 保守格密钥封装 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K2015 · 保守格密钥封装 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 FrodoKEM 保守 LWE 矩阵密钥封装：Z_q (q=32768/65536) 矩阵乘加、Frodo Encode/Decode 舍入协调及 FO 重加密隐式拒绝。
 
@@ -11,7 +11,7 @@ FrodoKEM 保守 LWE 矩阵密钥封装：Z_q (q=32768/65536) 矩阵乘加、Frod
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import pqc_frodo;`：
 
 ```sh
-k add kense-labs/k-pqc-frodo --version "^0.1.0"
+k add kense-labs/k-pqc-frodo --version "^0.1.1"
 k lock
 k audit
 ```
