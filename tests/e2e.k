@@ -18,5 +18,8 @@ fn main() {
     // 03. Unsupported parameter set rejected
     let bad = pqc_frodo::lwe_encapsulate(512, 1, 1, 1, 0);
     assert(!bad.ok && bad.rc == 1);
+    let tc = pqc_frodo::lwe_encapsulate(976, 13, 0x7A, 2, 2);
+    assert(!tc.ok && tc.rc == 2 && tc.implicit_rejected);
+    assert(pqc_frodo::frodo_diagnostic(99) == "unknown frodokem error");
     print("E2E OK");
 }
