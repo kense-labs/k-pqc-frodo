@@ -1,4 +1,4 @@
-namespace core;
+namespace pqc_frodo_core;
 
 import std;
 
