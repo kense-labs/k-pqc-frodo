@@ -28,14 +28,14 @@ fn frodo_diagnostic(rc: i64) -> const u8[:] {
     return "unknown frodokem error";
 }
 
-fn params_for(level: i64) -> FrodoParams {
+inline fn params_for(level: i64) -> FrodoParams {
     if level == 640 { return FrodoParams { level: 640, q: 32768, b_bits: 2, pk_bytes: 9616, ct_bytes: 9720, valid: true }; }
     if level == 976 { return FrodoParams { level: 976, q: 65536, b_bits: 3, pk_bytes: 15632, ct_bytes: 15744, valid: true }; }
     if level == 1344 { return FrodoParams { level: 1344, q: 65536, b_bits: 4, pk_bytes: 21520, ct_bytes: 21632, valid: true }; }
     return FrodoParams { .. };
 }
 
-fn lwe_encapsulate(level: i64, seed: i64, mu_seed: i64, noise_bound: i64, tamper: i64) -> FrodoResult {
+inline fn lwe_encapsulate(level: i64, seed: i64, mu_seed: i64, noise_bound: i64, tamper: i64) -> FrodoResult {
     let prm = params_for(level);
     if !prm.valid {
         return FrodoResult { ok: false, rc: 1, .. };
@@ -52,7 +52,7 @@ fn lwe_encapsulate(level: i64, seed: i64, mu_seed: i64, noise_bound: i64, tamper
     let enc_mat = pqc_frodo_core::frodo_encode(mu_seed, prm.b_bits, prm.q);
     let orig_syms = pqc_frodo_core::frodo_decode_sym(enc_mat, prm.b_bits, prm.q);
     var sym_hash: i64 = 0;
-    for i in 0..16 { sym_hash = (sym_hash * 17 + orig_syms[i]) % 1000003; }
+    for i in 0..16 { sym_hash = pqc_frodo_core::mod_1e6_3(sym_hash * 17 + orig_syms[i]); }
 
     let sp = pqc_frodo_core::sample_gauss4(sym_hash, 101, nb, prm.q);
     let ep = pqc_frodo_core::sample_gauss4(sym_hash, 103, nb, prm.q);
@@ -76,17 +76,17 @@ fn lwe_encapsulate(level: i64, seed: i64, mu_seed: i64, noise_bound: i64, tamper
     let dec_syms = pqc_frodo_core::frodo_decode_sym(m_diff, prm.b_bits, prm.q);
     var matched_cells: i64 = 0;
     for i in 0..16 {
-        if dec_syms[i] == orig_syms[i] { matched_cells += 1; }
+        matched_cells += if dec_syms[i] == orig_syms[i] { 1 } else { 0 };
     }
 
     // Re-encrypt using dec_syms
     var re_hash: i64 = 0;
-    for i in 0..16 { re_hash = (re_hash * 17 + dec_syms[i]) % 1000003; }
+    for i in 0..16 { re_hash = pqc_frodo_core::mod_1e6_3(re_hash * 17 + dec_syms[i]); }
     let sp_re = pqc_frodo_core::sample_gauss4(re_hash, 101, nb, prm.q);
     let ep_re = pqc_frodo_core::sample_gauss4(re_hash, 103, nb, prm.q);
     let epp_re = pqc_frodo_core::sample_gauss4(re_hash, 107, nb, prm.q);
     let bp_re = pqc_frodo_core::mat_add4(pqc_frodo_core::mat_mul4(sp_re, a_mat, prm.q), ep_re, prm.q);
-    let step = prm.q / (1 << prm.b_bits);
+    let step = prm.q >> prm.b_bits;
     var enc_re: i64[16] = [0; 16];
     for i in 0..16 { enc_re[i] = pqc_frodo_core::mod_q(dec_syms[i] * step, prm.q); }
     let c_re = pqc_frodo_core::mat_add4(pqc_frodo_core::mat_add4(pqc_frodo_core::mat_mul4(sp_re, b_pub, prm.q), epp_re, prm.q), enc_re, prm.q);
